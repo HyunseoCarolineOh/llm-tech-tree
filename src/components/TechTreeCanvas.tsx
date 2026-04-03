@@ -6,13 +6,13 @@ import { CATS, ERA_BANDS } from "@/data/categories";
 import { edges } from "@/data/edges";
 
 const COLS = 10;
-const NW = 112;
-const NH = 52;
-const HGAP = 28;
-const VGAP = 38;
+const NW = 148;
+const NH = 66;
+const HGAP = 32;
+const VGAP = 48;
 const ROWS = 11;
-const W = COLS * (NW + HGAP) + 60;
-const H = ROWS * (NH + VGAP) + 80;
+const W = COLS * (NW + HGAP) + 80;
+const H = ROWS * (NH + VGAP) + 100;
 
 function hexToRgb(h: string): [number, number, number] {
   return [
@@ -42,8 +42,8 @@ export default function TechTreeCanvas({
   useEffect(() => {
     const map: Record<string, Paper> = {};
     papers.forEach((n) => {
-      n.cx = 30 + n.col * (NW + HGAP) + NW / 2;
-      n.cy = 60 + n.row * (NH + VGAP) + NH / 2;
+      n.cx = 40 + n.col * (NW + HGAP) + NW / 2;
+      n.cy = 70 + n.row * (NH + VGAP) + NH / 2;
       map[n.id] = n;
     });
     nodeMapRef.current = map;
@@ -63,8 +63,8 @@ export default function TechTreeCanvas({
     // Hex grid background
     for (let c = 0; c < COLS; c++) {
       for (let r = 0; r < ROWS; r++) {
-        const x = 30 + c * (NW + HGAP) + NW / 2;
-        const y = 60 + r * (NH + VGAP) + NH / 2;
+        const x = 40 + c * (NW + HGAP) + NW / 2;
+        const y = 70 + r * (NH + VGAP) + NH / 2;
         ctx.save();
         ctx.globalAlpha = 0.04;
         ctx.strokeStyle = "#c9922a";
@@ -72,7 +72,7 @@ export default function TechTreeCanvas({
         ctx.beginPath();
         for (let i = 0; i < 6; i++) {
           const a = (Math.PI / 180) * (60 * i - 30);
-          const r2 = 22;
+          const r2 = 28;
           i === 0
             ? ctx.moveTo(x + r2 * Math.cos(a), y + r2 * Math.sin(a))
             : ctx.lineTo(x + r2 * Math.cos(a), y + r2 * Math.sin(a));
@@ -85,9 +85,9 @@ export default function TechTreeCanvas({
 
     // Era bands
     ERA_BANDS.forEach((band) => {
-      const y1 = 60 + band.rows[0] * (NH + VGAP) - 10;
+      const y1 = 70 + band.rows[0] * (NH + VGAP) - 12;
       const y2 =
-        60 + band.rows[band.rows.length - 1] * (NH + VGAP) + NH + 10;
+        70 + band.rows[band.rows.length - 1] * (NH + VGAP) + NH + 12;
       ctx.save();
       ctx.globalAlpha = 0.06;
       ctx.fillStyle = band.color;
@@ -96,7 +96,7 @@ export default function TechTreeCanvas({
       ctx.save();
       ctx.fillStyle = band.color;
       ctx.globalAlpha = 0.35;
-      ctx.font = "bold 8px 'Cinzel', serif";
+      ctx.font = "bold 11px 'Cinzel', serif";
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
       ctx.fillText(band.label, 4, y1 + 2);
@@ -165,16 +165,16 @@ export default function TechTreeCanvas({
     ctx.stroke();
 
     ctx.fillStyle = c.text;
-    ctx.font = "bold 10px 'Cinzel', serif";
+    ctx.font = "bold 13px 'Cinzel', serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     const short =
-      n.short.length > 14 ? n.short.slice(0, 13) + "\u2026" : n.short;
-    ctx.fillText(short, n.cx ?? 0, (n.cy ?? 0) - 7);
+      n.short.length > 16 ? n.short.slice(0, 15) + "\u2026" : n.short;
+    ctx.fillText(short, n.cx ?? 0, (n.cy ?? 0) - 9);
 
     ctx.fillStyle = `rgba(${sr},${sg},${sb},0.75)`;
-    ctx.font = "9px 'Cinzel', serif";
-    ctx.fillText(String(n.year), n.cx ?? 0, (n.cy ?? 0) + 10);
+    ctx.font = "11px 'Cinzel', serif";
+    ctx.fillText(String(n.year), n.cx ?? 0, (n.cy ?? 0) + 12);
     ctx.restore();
   }
 

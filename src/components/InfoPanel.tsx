@@ -18,9 +18,9 @@ export default function InfoPanel({ selectedNode }: Props) {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          minHeight: 160,
+          minHeight: 180,
           color: "#8a7040",
-          fontSize: 11,
+          fontSize: 15,
           letterSpacing: "0.08em",
           fontFamily: "'Cinzel', serif",
         }}
@@ -46,22 +46,22 @@ export default function InfoPanel({ selectedNode }: Props) {
       <div
         style={{
           display: "flex",
-          gap: 14,
-          padding: "12px 16px 10px",
+          gap: 16,
+          padding: "16px 20px 14px",
           borderBottom: "1px solid #1e1408",
         }}
       >
         <div
           style={{
-            width: 52,
-            height: 52,
-            borderRadius: 4,
+            width: 60,
+            height: 60,
+            borderRadius: 6,
             border: `1px solid ${c.stroke}`,
             flexShrink: 0,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontSize: 24,
+            fontSize: 28,
             background: c.fill,
             color: c.text,
           }}
@@ -71,10 +71,10 @@ export default function InfoPanel({ selectedNode }: Props) {
         <div style={{ flex: 1, minWidth: 0 }}>
           <div
             style={{
-              fontSize: 14,
+              fontSize: 18,
               fontWeight: 700,
               color: c.text,
-              marginBottom: 3,
+              marginBottom: 4,
               lineHeight: 1.3,
               fontFamily: "'Cinzel', serif",
             }}
@@ -83,23 +83,23 @@ export default function InfoPanel({ selectedNode }: Props) {
           </div>
           <div
             style={{
-              fontSize: 10,
+              fontSize: 13,
               color: c.stroke,
               letterSpacing: "0.04em",
-              marginBottom: 5,
+              marginBottom: 8,
               fontFamily: "'Cinzel', serif",
             }}
           >
             {n.authors} · {n.year} · {c.label}
           </div>
-          <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {n.tags.map((t) => (
               <span
                 key={t}
                 style={{
-                  fontSize: 9,
-                  padding: "2px 7px",
-                  borderRadius: 2,
+                  fontSize: 11,
+                  padding: "3px 10px",
+                  borderRadius: 3,
                   border: `1px solid ${c.stroke}`,
                   background: c.fill,
                   color: c.text,
@@ -127,25 +127,25 @@ export default function InfoPanel({ selectedNode }: Props) {
           style={{
             flex: 1,
             minWidth: 0,
-            padding: "12px 14px",
+            padding: "16px 20px",
             display: "grid",
             gridTemplateColumns: "1fr 1fr",
-            gap: "8px 14px",
+            gap: "12px 20px",
           }}
         >
           {sections.map((s) => (
             <div
               key={s.label}
-              style={{ display: "flex", flexDirection: "column", gap: 3 }}
+              style={{ display: "flex", flexDirection: "column", gap: 5 }}
             >
               <div
                 style={{
-                  fontSize: 9,
+                  fontSize: 12,
                   fontWeight: 700,
                   letterSpacing: "0.1em",
                   borderBottom: "1px solid #2a1f0e",
-                  paddingBottom: 2,
-                  marginBottom: 2,
+                  paddingBottom: 4,
+                  marginBottom: 3,
                   textTransform: "uppercase",
                   color: c.stroke,
                   fontFamily: "'Cinzel', serif",
@@ -155,9 +155,9 @@ export default function InfoPanel({ selectedNode }: Props) {
               </div>
               <div
                 style={{
-                  fontSize: 11,
+                  fontSize: 14,
                   color: s.highlight ? "#e8d090" : "#c8b080",
-                  lineHeight: 1.58,
+                  lineHeight: 1.65,
                   fontFamily: "Georgia, serif",
                 }}
               >
@@ -172,7 +172,7 @@ export default function InfoPanel({ selectedNode }: Props) {
       {n.link && (
         <div
           style={{
-            padding: "8px 16px",
+            padding: "10px 20px",
             display: "flex",
             alignItems: "center",
             justifyContent: "flex-end",
@@ -183,12 +183,12 @@ export default function InfoPanel({ selectedNode }: Props) {
             target="_blank"
             rel="noopener noreferrer"
             style={{
-              fontSize: 10,
+              fontSize: 13,
               color: "#e8b84b",
               letterSpacing: "0.05em",
               border: "1px solid var(--gold)",
-              padding: "4px 12px",
-              borderRadius: 2,
+              padding: "6px 16px",
+              borderRadius: 3,
               background: "transparent",
               textDecoration: "none",
               fontFamily: "'Cinzel', serif",

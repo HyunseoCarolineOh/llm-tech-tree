@@ -6,7 +6,7 @@ export default function Header() {
       style={{
         background: "#0f0a04",
         borderBottom: "2px solid var(--gold)",
-        padding: "10px 16px",
+        padding: "14px 20px",
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
@@ -16,7 +16,7 @@ export default function Header() {
     >
       <div
         style={{
-          fontSize: 15,
+          fontSize: 22,
           fontWeight: 700,
           color: "var(--gold3)",
           letterSpacing: "0.12em",
@@ -26,16 +26,16 @@ export default function Header() {
       >
         LLM &amp; Agent — Tech Tree
       </div>
-      <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         {ERA_BADGES.map((era) => (
           <div
             key={era.label}
             style={{
-              fontSize: 9,
+              fontSize: 12,
               fontWeight: 600,
               letterSpacing: "0.08em",
-              padding: "3px 8px",
-              borderRadius: 2,
+              padding: "5px 12px",
+              borderRadius: 3,
               border: `1px solid ${era.border}`,
               background: era.bg,
               color: era.color,

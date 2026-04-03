@@ -23,7 +23,7 @@ export default function FilterBar({ activeFilter, onFilterChange }: Props) {
         display: "flex",
         gap: 4,
         flexWrap: "wrap",
-        padding: "8px 16px",
+        padding: "10px 20px",
         background: "#120d04",
         borderBottom: "1px solid #3d2d14",
       }}
@@ -33,11 +33,11 @@ export default function FilterBar({ activeFilter, onFilterChange }: Props) {
           key={f.key}
           onClick={() => onFilterChange(f.key)}
           style={{
-            fontSize: 9,
+            fontSize: 13,
             fontWeight: 600,
             letterSpacing: "0.06em",
-            padding: "3px 9px",
-            borderRadius: 2,
+            padding: "6px 14px",
+            borderRadius: 3,
             border: `1px solid ${f.stroke}`,
             cursor: "pointer",
             transition: "all 0.2s",
