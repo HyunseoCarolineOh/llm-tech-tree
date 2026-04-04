@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect, useCallback } from "react";
+import { useRef, useEffect, useCallback, useState } from "react";
 import { Paper } from "@/data/papers";
 import { CATS, ERA_BANDS } from "@/data/categories";
 import { edges } from "@/data/edges";
@@ -13,6 +13,10 @@ const VGAP = 48;
 const ROWS = 11;
 const W = COLS * (NW + HGAP) + 80;
 const H = ROWS * (NH + VGAP) + 100;
+
+const MIN_SCALE = 0.3;
+const MAX_SCALE = 3.0;
+const ZOOM_STEP = 1.2;
 
 function hexToRgb(h: string): [number, number, number] {
   return [
@@ -36,7 +40,14 @@ export default function TechTreeCanvas({
   onSelectNode,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const nodeMapRef = useRef<Record<string, Paper>>({});
+
+  // Zoom & pan state (refs to avoid re-renders on every drag frame)
+  const scaleRef = useRef(1);
+  const offsetRef = useRef({ x: 0, y: 0 });
+  const panRef = useRef({ active: false, lastX: 0, lastY: 0 });
+  const [scaleDisplay, setScaleDisplay] = useState(100);
 
   // Compute positions once
   useEffect(() => {
@@ -55,8 +66,16 @@ export default function TechTreeCanvas({
     const ctx = can.getContext("2d");
     if (!ctx) return;
     const nodeMap = nodeMapRef.current;
+    const scale = scaleRef.current;
+    const { x: ox, y: oy } = offsetRef.current;
 
-    ctx.clearRect(0, 0, W, H);
+    // Clear entire canvas (before transform)
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, can.width, can.height);
+
+    // Apply zoom & pan transform
+    ctx.setTransform(scale, 0, 0, scale, ox, oy);
+
     ctx.fillStyle = "#1a1208";
     ctx.fillRect(0, 0, W, H);
 
@@ -236,30 +255,125 @@ export default function TechTreeCanvas({
     return null;
   }
 
-  const handleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const can = canvasRef.current;
-    if (!can) return;
+  // Convert screen coords to world (canvas content) coords
+  function screenToWorld(clientX: number, clientY: number): { x: number; y: number } {
+    const can = canvasRef.current!;
     const rect = can.getBoundingClientRect();
-    const x = (e.clientX - rect.left) * (W / rect.width);
-    const y = (e.clientY - rect.top) * (H / rect.height);
+    const canvasX = (clientX - rect.left) * (can.width / rect.width);
+    const canvasY = (clientY - rect.top) * (can.height / rect.height);
+    return {
+      x: (canvasX - offsetRef.current.x) / scaleRef.current,
+      y: (canvasY - offsetRef.current.y) / scaleRef.current,
+    };
+  }
+
+  const handleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    if (panRef.current.active) return;
+    const { x, y } = screenToWorld(e.clientX, e.clientY);
     const n = getNodeAt(x, y);
     if (n) onSelectNode(n);
+  };
+
+  const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    if (e.button !== 0) return;
+    const { x, y } = screenToWorld(e.clientX, e.clientY);
+    if (getNodeAt(x, y)) return; // don't pan when clicking a node
+    panRef.current = { active: true, lastX: e.clientX, lastY: e.clientY };
+    const can = canvasRef.current;
+    if (can) can.style.cursor = "grabbing";
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const can = canvasRef.current;
     if (!can) return;
-    const rect = can.getBoundingClientRect();
-    const x = (e.clientX - rect.left) * (W / rect.width);
-    const y = (e.clientY - rect.top) * (H / rect.height);
+
+    if (panRef.current.active) {
+      const dx = e.clientX - panRef.current.lastX;
+      const dy = e.clientY - panRef.current.lastY;
+      panRef.current.lastX = e.clientX;
+      panRef.current.lastY = e.clientY;
+      // Scale the delta by devicePixelRatio since canvas coords != CSS coords
+      const ratio = can.width / can.getBoundingClientRect().width;
+      offsetRef.current.x += dx * ratio;
+      offsetRef.current.y += dy * ratio;
+      draw();
+      return;
+    }
+
+    const { x, y } = screenToWorld(e.clientX, e.clientY);
     can.style.cursor = getNodeAt(x, y) ? "pointer" : "grab";
+  };
+
+  const handleMouseUp = () => {
+    panRef.current.active = false;
+    const can = canvasRef.current;
+    if (can) can.style.cursor = "grab";
+  };
+
+  const handleWheel = (e: React.WheelEvent<HTMLCanvasElement>) => {
+    e.preventDefault();
+    const can = canvasRef.current;
+    if (!can) return;
+
+    const rect = can.getBoundingClientRect();
+    const ratio = can.width / rect.width;
+    const mouseX = (e.clientX - rect.left) * ratio;
+    const mouseY = (e.clientY - rect.top) * ratio;
+
+    const oldScale = scaleRef.current;
+    const newScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE,
+      e.deltaY < 0 ? oldScale * ZOOM_STEP : oldScale / ZOOM_STEP
+    ));
+
+    // Zoom toward mouse position
+    offsetRef.current.x = mouseX - (mouseX - offsetRef.current.x) * (newScale / oldScale);
+    offsetRef.current.y = mouseY - (mouseY - offsetRef.current.y) * (newScale / oldScale);
+    scaleRef.current = newScale;
+    setScaleDisplay(Math.round(newScale * 100));
+    draw();
+  };
+
+  const zoomIn = () => {
+    const can = canvasRef.current;
+    if (!can) return;
+    const centerX = can.width / 2;
+    const centerY = can.height / 2;
+    const oldScale = scaleRef.current;
+    const newScale = Math.min(MAX_SCALE, oldScale * ZOOM_STEP);
+    offsetRef.current.x = centerX - (centerX - offsetRef.current.x) * (newScale / oldScale);
+    offsetRef.current.y = centerY - (centerY - offsetRef.current.y) * (newScale / oldScale);
+    scaleRef.current = newScale;
+    setScaleDisplay(Math.round(newScale * 100));
+    draw();
+  };
+
+  const zoomOut = () => {
+    const can = canvasRef.current;
+    if (!can) return;
+    const centerX = can.width / 2;
+    const centerY = can.height / 2;
+    const oldScale = scaleRef.current;
+    const newScale = Math.max(MIN_SCALE, oldScale / ZOOM_STEP);
+    offsetRef.current.x = centerX - (centerX - offsetRef.current.x) * (newScale / oldScale);
+    offsetRef.current.y = centerY - (centerY - offsetRef.current.y) * (newScale / oldScale);
+    scaleRef.current = newScale;
+    setScaleDisplay(Math.round(newScale * 100));
+    draw();
+  };
+
+  const resetZoom = () => {
+    scaleRef.current = 1;
+    offsetRef.current = { x: 0, y: 0 };
+    setScaleDisplay(100);
+    draw();
   };
 
   return (
     <div
+      ref={containerRef}
       style={{
-        overflowX: "auto",
-        overflowY: "auto",
+        position: "relative",
+        overflow: "hidden",
         maxHeight: "50vh",
         background: `repeating-linear-gradient(0deg,transparent,transparent 39px,#2a1f0e22 39px,#2a1f0e22 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,#2a1f0e22 39px,#2a1f0e22 40px),#1a1208`,
         cursor: "grab",
@@ -270,9 +384,63 @@ export default function TechTreeCanvas({
         width={W}
         height={H}
         onClick={handleClick}
+        onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
-        style={{ display: "block" }}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseUp}
+        onWheel={handleWheel}
+        style={{ display: "block", width: "100%" }}
       />
+      {/* Zoom controls */}
+      <div
+        style={{
+          position: "absolute",
+          bottom: 12,
+          right: 12,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 4,
+          zIndex: 10,
+        }}
+      >
+        {[
+          { label: "+", action: zoomIn },
+          { label: "−", action: zoomOut },
+          { label: "⟲", action: resetZoom },
+        ].map(({ label, action }) => (
+          <button
+            key={label}
+            onClick={action}
+            style={{
+              width: 32,
+              height: 32,
+              border: "1px solid #c9922a55",
+              borderRadius: 6,
+              background: "#1a1208ee",
+              color: "#c9922a",
+              fontSize: 18,
+              fontFamily: "'Cinzel', serif",
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              lineHeight: 1,
+            }}
+          >
+            {label}
+          </button>
+        ))}
+        <span
+          style={{
+            color: "#c9922a88",
+            fontSize: 10,
+            fontFamily: "'Cinzel', serif",
+          }}
+        >
+          {scaleDisplay}%
+        </span>
+      </div>
     </div>
   );
 }
